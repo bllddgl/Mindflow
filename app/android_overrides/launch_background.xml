@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Plain, solid light background for the launch screen ; matches this
+  app's default (light) theme background, so there's no color mismatch
+  flash between the native splash and Flutter's first painted frame.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@android:color/white" />
+</layer-list>

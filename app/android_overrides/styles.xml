@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  This file OVERWRITES the day-mode styles.xml that `flutter create`
+  regenerates during every CI build (see codemagic.yaml). It exists to
+  fix a "looks frozen" flash on launch: the default template's launch
+  background can differ from this app's own theme background, so for a
+  moment you'd see a mismatched (sometimes dark) screen before Flutter's
+  first frame paints ; easy to mistake for a crash. Pinning the launch
+  background to a plain, light color that matches this app's actual
+  default theme removes that mismatch.
+-->
+<resources>
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+    </style>
+    <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">?android:colorBackground</item>
+    </style>
+</resources>

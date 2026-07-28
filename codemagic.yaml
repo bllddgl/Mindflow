@@ -23,11 +23,15 @@ workflows:
         script: |
           cd app
           flutter create --platforms=android --org com.mindflow.app .
-      - name: Apply Android overrides (Open-with support)
+      - name: Apply Android overrides (Open-with support, launch theme)
         script: |
           cd app
           cp android_overrides/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
           cp android_overrides/MainActivity.kt android/app/src/main/kotlin/com/mindflow/app/mindflow/MainActivity.kt
+          cp android_overrides/styles.xml android/app/src/main/res/values/styles.xml
+          cp android_overrides/styles_night.xml android/app/src/main/res/values-night/styles.xml
+          cp android_overrides/launch_background.xml android/app/src/main/res/drawable/launch_background.xml
+          cp android_overrides/launch_background.xml android/app/src/main/res/drawable-v21/launch_background.xml
       - name: Install dependencies
         script: |
           cd app

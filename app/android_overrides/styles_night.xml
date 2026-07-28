@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Night-mode counterpart of styles.xml. Deliberately kept identical (a
+  plain light launch background) rather than following the OS's default
+  dark launch theme: the launch screen shows for well under a second, and
+  keeping it consistent regardless of system theme avoids a jarring
+  dark-then-light flash right as the app opens ; exactly the effect that
+  was being mistaken for a freeze/crash.
+-->
+<resources>
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+    </style>
+    <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">?android:colorBackground</item>
+    </style>
+</resources>

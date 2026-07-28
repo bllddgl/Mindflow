@@ -106,23 +106,37 @@ class _OrpWord extends StatelessWidget {
     final pivotChar = word.substring(pivot, pivot + 1);
     final after = word.substring(pivot + 1);
 
-    return Stack(
-      alignment: Alignment.center,
+    final baseStyle = theme.textTheme.displaySmall?.copyWith(fontSize: fontSize, fontWeight: FontWeight.w600);
+
+    // The pivot letter must sit at a genuinely fixed screen position for
+    // this technique to work -- centering the word as one block (the
+    // previous approach) shifts the pivot letter left/right depending on
+    // word length, which is why the guide dot looked misaligned/buggy.
+    // Two equal `Expanded` sections around the pivot letter guarantee it
+    // always lands at the same spot, regardless of word length.
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Positioned(
-          top: 0,
-          bottom: 0,
-          child: Container(width: 2, color: theme.colorScheme.primary.withOpacity(0.25)),
+        Container(
+          width: 6,
+          height: 6,
+          decoration: BoxDecoration(color: theme.colorScheme.primary, shape: BoxShape.circle),
         ),
-        RichText(
-          text: TextSpan(
-            style: theme.textTheme.displaySmall?.copyWith(fontSize: fontSize, fontWeight: FontWeight.w600),
-            children: [
-              TextSpan(text: before, style: TextStyle(color: theme.colorScheme.onSurface)),
-              TextSpan(text: pivotChar, style: TextStyle(color: theme.colorScheme.primary)),
-              TextSpan(text: after, style: TextStyle(color: theme.colorScheme.onSurface)),
-            ],
-          ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Expanded(
+              child: Text(before,
+                  textAlign: TextAlign.right,
+                  style: baseStyle?.copyWith(color: theme.colorScheme.onSurface)),
+            ),
+            Text(pivotChar, style: baseStyle?.copyWith(color: theme.colorScheme.primary)),
+            Expanded(
+              child: Text(after,
+                  textAlign: TextAlign.left,
+                  style: baseStyle?.copyWith(color: theme.colorScheme.onSurface)),
+            ),
+          ],
         ),
       ],
     );
