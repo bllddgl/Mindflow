@@ -108,12 +108,18 @@ class _OrpWord extends StatelessWidget {
 
     final baseStyle = theme.textTheme.displaySmall?.copyWith(fontSize: fontSize, fontWeight: FontWeight.w600);
 
-    // The pivot letter must sit at a genuinely fixed screen position for
-    // this technique to work -- centering the word as one block (the
-    // previous approach) shifts the pivot letter left/right depending on
-    // word length, which is why the guide dot looked misaligned/buggy.
-    // Two equal `Expanded` sections around the pivot letter guarantee it
-    // always lands at the same spot, regardless of word length.
+    // A fixed-width box on each side of the pivot letter -- NOT
+    // `Expanded` (which resizes per word and, worse, lets long text wrap
+    // onto a second line once it runs out of room, which is what made
+    // the dot look like it was drifting: it was never really centered
+    // on the pivot letter, the pivot letter was moving). `softWrap:
+    // false` + `TextOverflow.visible` lets a long word's before/after
+    // part extend past this fixed width instead of wrapping -- it may
+    // spill toward the edges of the screen for a very long word, but it
+    // never breaks onto a second line, and the pivot letter's position
+    // never moves.
+    final halfWidth = MediaQuery.sizeOf(context).width * 0.4;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -124,17 +130,31 @@ class _OrpWord extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Text(before,
-                  textAlign: TextAlign.right,
-                  style: baseStyle?.copyWith(color: theme.colorScheme.onSurface)),
+            SizedBox(
+              width: halfWidth,
+              child: Text(
+                before,
+                textAlign: TextAlign.right,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.visible,
+                style: baseStyle?.copyWith(color: theme.colorScheme.onSurface),
+              ),
             ),
             Text(pivotChar, style: baseStyle?.copyWith(color: theme.colorScheme.primary)),
-            Expanded(
-              child: Text(after,
-                  textAlign: TextAlign.left,
-                  style: baseStyle?.copyWith(color: theme.colorScheme.onSurface)),
+            SizedBox(
+              width: halfWidth,
+              child: Text(
+                after,
+                textAlign: TextAlign.left,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.visible,
+                style: baseStyle?.copyWith(color: theme.colorScheme.onSurface),
+              ),
             ),
           ],
         ),
