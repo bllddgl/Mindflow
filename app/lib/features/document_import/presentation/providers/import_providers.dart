@@ -16,15 +16,19 @@ final importDocumentUseCaseProvider = Provider<ImportDocument>((ref) {
   return ImportDocument(ref.watch(documentRepositoryProvider));
 });
 
-/// Bridges a document opened via Android's "Open with MindFlow" (handled
-/// in `app.dart`, outside any screen's widget tree) over to a document
-/// screen that IS properly mounted inside the router. Navigating directly
-/// from `app.dart` via the raw `GoRouter` object was unreliable -- it
-/// could leave the app in a state where the newly-imported document
-/// wouldn't open until the app was restarted. Having `LibraryScreen`
-/// (always mounted, always the home route) watch this value and navigate
-/// with its own `BuildContext` is the safer, more standard pattern.
-final pendingIncomingDocumentProvider = StateProvider<ReadingDocument?>((ref) => null);
+/// A file waiting to be imported after being opened via Android's "Open
+/// with MindFlow" (handled in `app.dart`, outside any screen's widget
+/// tree). `LibraryScreen` (always mounted, always the home route) picks
+/// this up and imports it through the exact same [ImportController] the
+/// "+" button uses -- so both paths get identical error handling and
+/// navigation instead of "Open with" silently failing differently.
+class PendingIncomingFile {
+  final List<int> bytes;
+  final String fileName;
+  const PendingIncomingFile({required this.bytes, required this.fileName});
+}
+
+final pendingIncomingFileProvider = StateProvider<PendingIncomingFile?>((ref) => null);
 
 /// Drives "pick a file -> parse -> save" from the Library screen.
 /// `AsyncValue` gives loading/error UI states for free.
@@ -55,11 +59,27 @@ class ImportController extends StateNotifier<AsyncValue<ReadingDocument?>> {
         return;
       }
 
-      final document = await _importDocument(bytes: bytes, fileName: file.name);
-      state = AsyncValue.data(document);
+      await _import(bytes: bytes, fileName: file.name);
     } catch (e, st) {
       state = AsyncValue.error(e, st);
     }
+  }
+
+  /// Same import logic as [pickAndImport], for a file that's already
+  /// been supplied some other way (Android's "Open with", a future
+  /// share-sheet, etc.) rather than picked via the file browser.
+  Future<void> importBytes({required List<int> bytes, required String fileName}) async {
+    state = const AsyncValue.loading();
+    try {
+      await _import(bytes: bytes, fileName: fileName);
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+    }
+  }
+
+  Future<void> _import({required List<int> bytes, required String fileName}) async {
+    final document = await _importDocument(bytes: bytes, fileName: fileName);
+    state = AsyncValue.data(document);
   }
 
   void reset() => state = const AsyncValue.data(null);

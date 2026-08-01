@@ -36,15 +36,16 @@ class LibraryScreen extends ConsumerWidget {
       }
     });
 
-    // A document opened via Android's "Open with MindFlow" (see
-    // `app.dart` + `IncomingFileChannel`) arrives here rather than being
-    // pushed directly from outside the widget tree -- this listener is
-    // what actually navigates to it, using this screen's own, always
-    // properly-mounted `BuildContext`.
-    ref.listen(pendingIncomingDocumentProvider, (previous, next) {
+    // A file opened via Android's "Open with MindFlow" (see `app.dart` +
+    // `IncomingFileChannel`) arrives here rather than being imported
+    // directly from outside the widget tree -- it's imported through the
+    // exact same ImportController the "+" button uses (the `whenData`/
+    // `hasError` listener above), so both paths behave identically:
+    // same success navigation, same visible error message.
+    ref.listen(pendingIncomingFileProvider, (previous, next) {
       if (next != null) {
-        ref.read(pendingIncomingDocumentProvider.notifier).state = null;
-        if (context.mounted) context.push('/reader', extra: next);
+        ref.read(pendingIncomingFileProvider.notifier).state = null;
+        ref.read(importControllerProvider.notifier).importBytes(bytes: next.bytes, fileName: next.fileName);
       }
     });
 

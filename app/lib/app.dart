@@ -8,7 +8,6 @@ import 'package:mindflow/core/router/app_router.dart';
 import 'package:mindflow/core/storage/hive_boxes.dart';
 import 'package:mindflow/core/theme/app_theme.dart';
 import 'package:mindflow/features/document_import/presentation/providers/import_providers.dart';
-import 'package:mindflow/features/library/presentation/providers/library_providers.dart';
 import 'package:mindflow/features/settings/presentation/providers/app_settings_provider.dart';
 
 /// Root widget. Picks the active theme, wraps everything in
@@ -47,22 +46,12 @@ class _MindFlowAppState extends ConsumerState<MindFlowApp> {
       await HiveBoxes.settings.put(AppConstants.keyLastIncomingFileUri, file.sourceUri);
     }
 
-    try {
-      final document = await ref
-          .read(importDocumentUseCaseProvider)
-          .call(bytes: file.bytes, fileName: file.fileName);
-      ref.invalidate(libraryProvider);
-      // LibraryScreen watches this and navigates itself -- see the
-      // provider's doc comment for why that's more reliable than
-      // pushing directly from here.
-      ref.read(pendingIncomingDocumentProvider.notifier).state = document;
-    } catch (_) {
-      // Import failures from an external "Open with" launch have nowhere
-      // good to surface an error yet (there's no screen open to show a
-      // SnackBar on) -- silently ignoring is preferable to crashing the
-      // app on startup. The Library screen's own "Import" button still
-      // reports errors normally for the in-app flow.
-    }
+    // LibraryScreen picks this up and imports it through the exact same
+    // ImportController the "+" button uses -- so import errors (an
+    // unreadable/scanned PDF, for instance) are always visibly reported
+    // the same way, regardless of which path the file came in through.
+    ref.read(pendingIncomingFileProvider.notifier).state =
+        PendingIncomingFile(bytes: file.bytes, fileName: file.fileName);
   }
 
   @override
